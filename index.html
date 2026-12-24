@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>З Різдвом!</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  font-family:Arial,sans-serif;color:#fff8e9;
+  background:#101b2c;
+}
+.stage{
+  position:relative;width:100%;height:100dvh;
+  display:grid;place-items:center;isolation:isolate;
+  background:
+    linear-gradient(90deg,#0a101bc9,#16132260,#0a101b99),
+    url('https://images.unsplash.com/photo-1512389142860-9c3b5e1a1e0a?auto=format&fit=crop&w=2200&q=85') center/cover;
+}
+.stage::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#0c101dcc,transparent 55%,#0c101d55);
+}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.content{
+  position:relative;text-align:center;width:min(92%,850px);
+  padding:22px;animation:enter 1s ease-out;
+}
+.ornament{color:#ffda91;font-size:clamp(24px,5vw,48px);letter-spacing:12px}
+h1{
+  font:normal clamp(52px,11vw,145px)/.95 Georgia,serif;
+  letter-spacing:-.055em;margin:22px 0;
+  color:#fff2d4;text-shadow:0 0 45px #eab46755,0 4px 25px #0008;
+}
+p{font-size:clamp(17px,2.5vw,25px);line-height:1.5;margin:0 auto 30px;max-width:580px}
+button{
+  font:600 16px Arial,sans-serif;cursor:pointer;
+  border:1px solid #ffdc9c;border-radius:50px;
+  padding:16px 28px;color:#291c12;
+  background:linear-gradient(135deg,#fff0bf,#dca451);
+  box-shadow:0 0 30px #ffbd5944;
+}
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+dialog{
+  width:min(90%,480px);max-height:85dvh;
+  padding:38px 24px;text-align:center;color:#fff4df;
+  border:1px solid #e8bc78;border-radius:28px;
+  background:linear-gradient(145deg,#442238,#171a2c);
+  box-shadow:0 0 65px #e9ad5555;
+}
+dialog::backdrop{background:#080d1c99;backdrop-filter:blur(8px)}
+dialog h2{font:normal 38px Georgia,serif;color:#ffda91;margin:12px 0}
+dialog p{font-size:19px}
+@keyframes enter{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@media(max-height:500px){.content{padding:8px}.ornament{font-size:22px}h1{font-size:clamp(42px,10vh,70px);margin:10px 0}p{margin-bottom:14px}button{padding:12px 22px}}
+@media(prefers-reduced-motion:reduce){.content{animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="content">
+    <div class="ornament" aria-hidden="true">✦ ✧ ✦</div>
+    <h1>З Різдвом!</h1>
+    <p>Із теплом та найкращими побажаннями.</p>
+    <button id="open">✦ Відкрити привітання</button>
+  </div>
+</main>
+<dialog id="greeting">
+  <div class="ornament">✦</div>
+  <h2>Зі святом!</h2>
+  <p>Нехай у ваших домівках панує затишок, поруч будуть дорогі люди, а в серцях — надія. Бажаю здоров’я, радості й миру Україні!</p>
+  <button id="close">Закрити</button>
+</dialog>
+<script>
+const dialog=document.getElementById('greeting');
+document.getElementById('open').onclick=()=>dialog.showModal();
+document.getElementById('close').onclick=()=>dialog.close();
+const canvas=document.getElementById('snow');
+const ctx=canvas.getContext('2d');
+let w,h,flakes;
+function resize(){
+  w=canvas.width=canvas.clientWidth;
+  h=canvas.height=canvas.clientHeight;
+  flakes=Array.from({length:85},()=>({
+    x:Math.random()*w,y:Math.random()*h,
+    r:1+Math.random()*2.5,s:0.4+Math.random()*1.1
+  }));
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  resize();
+  addEventListener('resize',resize);
+  let last=0;
+  function draw(t){
+    const dt=last?Math.min((t-last)/16.67,3):1;
+    last=t;
+    ctx.clearRect(0,0,w,h);
+    for(const f of flakes){
+      f.y+=f.s*dt;
+      f.x+=Math.sin(t/1800+f.r)*.35*dt;
+      if(f.y>h+5){f.y=-5;f.x=Math.random()*w}
+      ctx.beginPath();
+      ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,.75)';
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
